@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Exo_2, Inter, Orbitron } from "next/font/google";
+import { cookies } from "next/headers";
 import { en } from "@/messages/en";
+import { AnalyticsProvider } from "@/components/AnalyticsProvider";
+import { COOKIE, isUuid } from "@/lib/cookies";
+import { isPriceId } from "@/domain/pricing";
 import "./globals.css";
 
 const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"], weight: ["500", "800"] });
@@ -25,10 +29,14 @@ export const viewport: Viewport = {
   themeColor: "#07081a",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const jar = await cookies();
+  const sid = jar.get(COOKIE.sid)?.value;
+  const price = jar.get(COOKIE.price)?.value;
   return (
     <html lang="en">
       <body className={`${orbitron.variable} ${exo2.variable} ${inter.variable} font-body antialiased`}>
+        <AnalyticsProvider sid={isUuid(sid) ? sid : null} priceId={isPriceId(price) ? price : "monthly_599"} />
         {children}
       </body>
     </html>
