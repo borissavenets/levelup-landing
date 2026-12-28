@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { track } from "@/lib/track";
+import { adEvent } from "@/lib/ad-pixels";
 import { en } from "@/messages/en";
 import { Card } from "@/components/ui/Card";
 import { input, label, primaryButton, secondaryButton } from "@/components/ui/styles";
@@ -28,6 +29,7 @@ export function WaitlistForm() {
       });
       if (res.status === 204) {
         track("waitlist_joined");
+        adEvent("Lead");
         setStatus("done");
       } else {
         setStatus(res.status === 400 ? "invalid" : "failed");

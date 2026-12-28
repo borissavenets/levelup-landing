@@ -22,6 +22,7 @@ export const ALLOWED_PROPS = [
   "task_count",
   "wish_type",
   "price_id",
+  "variant",
   "currency",
   "language",
 ] as const;

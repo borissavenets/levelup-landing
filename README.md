@@ -31,8 +31,16 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL Editor of t
 ## Ad links
 
 ```
-https://levelup-landing.vercel.app/?price=599&utm_source=facebook&utm_campaign=wave1&utm_content=ad1
+https://levelup-landing.vercel.app/?v=wish&price=599&utm_source=facebook&utm_campaign=wave1&utm_content=ad1
 ```
 
-- `price=599|799` — the price shown at checkout. The first visit pins it for that visitor for a year; later links can't change it.
+- `v=wish|habits` — the hero message, matching the ad. `wish`: "Turn your child's wishes into achievements." `habits`: "Less reminding. More independence."
+- `price=599|799` — the price shown at checkout.
+- Both are pinned by the first visit for a year; later links can't change them, so one person never sees two prices or two messages.
 - `utm_*` — first-touch attribution, stored with drafts and waitlist sign-ups.
+
+**One test at a time.** With a small budget, split traffic on a single question: first the message (same price for everyone), then the price (with the winning message). A 2×2 split won't have enough sign-ups to tell anything.
+
+## Ad pixels
+
+Set `NEXT_PUBLIC_META_PIXEL_ID` and/or `NEXT_PUBLIC_GADS_ID` (+ the two conversion labels) to switch them on. They receive PageView, `InitiateCheckout` ("Start subscription", with the price) and `Lead` (early access sign-up). Never `Purchase`, never challenge texts or emails.

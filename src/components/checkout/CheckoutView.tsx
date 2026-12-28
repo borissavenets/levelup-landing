@@ -10,6 +10,7 @@ import { localToday } from "@/domain/preview";
 import { formatPrice, priceById, type PriceId } from "@/domain/pricing";
 import { postStatus, readLocal } from "@/lib/draft-sync";
 import { track } from "@/lib/track";
+import { adEvent } from "@/lib/ad-pixels";
 import { en } from "@/messages/en";
 import { Card } from "@/components/ui/Card";
 import { primaryButton } from "@/components/ui/styles";
@@ -47,6 +48,7 @@ export function CheckoutView({ priceId }: { priceId: PriceId }) {
 
   function subscribe() {
     track("checkout_started", { template_id: challenge!.templateId ?? "blank", scenario_type: challenge!.scenario });
+    adEvent("InitiateCheckout", price.amount);
     void postStatus("checkout_started");
     setStage("waitlist");
     window.scrollTo({ top: 0, behavior: "smooth" });

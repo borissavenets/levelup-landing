@@ -10,7 +10,7 @@ const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 let started = false;
 
 /** Starts PostHog once with privacy-first settings: no autocapture, no session replay, our own funnel events only. */
-export function AnalyticsProvider({ sid, priceId }: { sid: string | null; priceId: string }) {
+export function AnalyticsProvider({ sid, priceId, variant }: { sid: string | null; priceId: string; variant: string }) {
   useEffect(() => {
     if (!KEY || started) return;
     started = true;
@@ -23,8 +23,8 @@ export function AnalyticsProvider({ sid, priceId }: { sid: string | null; priceI
       persistence: "localStorage+cookie",
       ...(sid ? { bootstrap: { distinctID: sid } } : {}),
     });
-    posthog.register({ anonymous_session_id: sid, price_id: priceId, currency: "USD", language: "en" });
+    posthog.register({ anonymous_session_id: sid, price_id: priceId, variant, currency: "USD", language: "en" });
     markAnalyticsReady();
-  }, [sid, priceId]);
+  }, [sid, priceId, variant]);
   return null;
 }

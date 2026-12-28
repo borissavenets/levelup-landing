@@ -27,6 +27,7 @@ export async function POST(req: Request) {
     p_price_id: session.priceId,
     p_utm: session.utm,
     p_country: session.country,
+    p_variant: session.variant,
   });
   return empty(error ? 500 : 204);
 }

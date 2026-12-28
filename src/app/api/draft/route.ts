@@ -37,6 +37,7 @@ export async function PUT(req: Request) {
       scenario: c.scenario,
       template_id: c.templateId,
       price_id: session.priceId,
+      variant: session.variant,
       utm: session.utm,
       country: session.country,
       updated_at: new Date().toISOString(),

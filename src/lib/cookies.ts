@@ -1,5 +1,5 @@
-// Visitor cookies. Not httpOnly: the browser reads lu_sid / lu_price for analytics. None holds personal data.
-export const COOKIE = { sid: "lu_sid", price: "lu_price", utm: "lu_utm" } as const;
+// Visitor cookies. Not httpOnly: the browser reads them for analytics. None holds personal data.
+export const COOKIE = { sid: "lu_sid", price: "lu_price", variant: "lu_variant", utm: "lu_utm" } as const;
 export const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export const isUuid = (v: unknown): v is string =>

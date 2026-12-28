@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, COOKIE_MAX_AGE, isUuid } from "@/lib/cookies";
 import { pickUtm, resolvePriceId } from "@/domain/pricing";
+import { resolveVariant } from "@/domain/variants";
 
-/** First visit: anonymous session id, pinned price and first-touch UTM. Later visits never overwrite them. */
+/** First visit: anonymous session id, pinned price and message variant, first-touch UTM. Later visits never overwrite them. */
 export function middleware(request: NextRequest) {
   const set: Record<string, string> = {};
   const { searchParams } = request.nextUrl;
@@ -12,6 +13,10 @@ export function middleware(request: NextRequest) {
   const existingPrice = request.cookies.get(COOKIE.price)?.value;
   const price = resolvePriceId(existingPrice, searchParams.get("price"), process.env.DEFAULT_PRICE_ID);
   if (price !== existingPrice) set[COOKIE.price] = price;
+
+  const existingVariant = request.cookies.get(COOKIE.variant)?.value;
+  const variant = resolveVariant(existingVariant, searchParams.get("v"));
+  if (variant !== existingVariant) set[COOKIE.variant] = variant;
 
   if (!request.cookies.has(COOKIE.utm)) {
     const utm = pickUtm(searchParams);
@@ -35,5 +40,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|icons|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|icons|opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)"],
 };

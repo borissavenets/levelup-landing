@@ -11,6 +11,19 @@ export const en = {
       "Make goals exciting with personalized challenges, progress tracking, game rewards and a little more independence every day.",
     cta: "Create Your First Challenge",
     secondaryCta: "See How It Works",
+    // Ad message variants (?v=wish|habits). `wish` is the spec's hero, verbatim.
+    variants: {
+      wish: {
+        title: "Turn your child's wishes into achievements.",
+        subtitle:
+          "Make goals exciting with personalized challenges, progress tracking, game rewards and a little more independence every day.",
+      },
+      habits: {
+        title: "Less reminding. More independence.",
+        subtitle:
+          "Turn daily habits into missions your kid actually wants to finish — with XP, levels and a reward you agree on together.",
+      },
+    },
   },
   landing: {
     eyebrow: "For parents of kids 8–12",
