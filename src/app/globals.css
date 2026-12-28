@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Same tokens as the LEVEL UP app so the preview looks like the real product. */
+@theme inline {
+  --color-success: #3ef0a0;
+  --color-warning: #ffd166;
+  --color-danger: #ff5c8a;
+  --color-ink: #e8ecff;
+  --font-display: var(--font-orbitron), var(--font-exo2), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+}
+
+@theme {
+  --color-accent: #00e5ff;
+  --color-accent-2: #b14bff;
+  --color-app: #07081a;
+  --color-card: rgba(20, 24, 56, 0.85);
+  --color-card-solid: #141838;
+  --color-track: #1d2140;
+  --color-edge: #2b3270;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 35%, transparent); }
+  50% { box-shadow: 0 0 50px color-mix(in srgb, var(--color-accent-2) 65%, transparent); }
+}
+.glow-pulse { animation: glow-pulse 2.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .glow-pulse { animation: none; } }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  min-height: 100dvh;
+  color: var(--color-ink);
+  font-family: var(--font-inter), sans-serif;
+  background-color: var(--color-app);
+  background-image: radial-gradient(circle at 30% 0%, #1b1040, #07081a 60%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* iOS Safari: native date inputs ignore width:100% and collapse when empty. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+input[type="date"]::-webkit-date-and-time-value {
+  min-height: 1.25rem;
+  text-align: left;
+}
