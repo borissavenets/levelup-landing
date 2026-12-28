@@ -279,16 +279,42 @@ levelup-landing/
 - [ ] **Step 4:** Прибрати тимчасове превʼю з Task 7. `npm run dev`, перевірити 360 px / 768 px / 1280 px: без горизонтальної прокрутки, CTA веде на `/build`.
 - [ ] **Step 5:** `npm test`, `npm run lint`, `npm run build` → успішно. Commit `feat: landing page, terms and privacy`.
 
-### Task 11: Деплой і наскрізна перевірка
+### Task 11: Варіанти меседжу, рекламні пікселі, превʼю посилання
+
+**Files:**
+- Create: `src/domain/variants.ts`, `src/lib/ad-pixels.ts`, `src/components/AdPixels.tsx`, `src/app/opengraph-image.png` (1200×630, неоновий стиль, заголовок hero)
+- Modify: `src/middleware.ts`, `src/server/session.ts`, `src/components/AnalyticsProvider.tsx`, `src/lib/track.ts`, `src/components/landing/Hero.tsx`, `src/app/layout.tsx`, `src/messages/en.ts`, `supabase/migrations/0002_variant.sql`, `src/app/api/draft/route.ts`, `src/app/api/waitlist/route.ts`, `.env.local.example`, `README.md`
+- Test: `tests/domain/variants.test.ts`
+
+**Interfaces:**
+- Consumes: cookies і `readSession` (Task 3), `track` (Task 5), маршрути API (Task 4).
+- Produces:
+  - `VARIANTS = ['wish', 'habits'] as const`, `type Variant`, `resolveVariant(existingCookie: string | undefined, param: string | null): Variant` — валідний cookie виграє, далі `?v=`, інакше `'wish'`. Cookie `lu_variant` (ті самі параметри, що `lu_price`), ставиться в middleware.
+  - `en.hero.variants.wish` = заголовок і підзаголовок із ТЗ (дослівно); `en.hero.variants.habits` = заголовок «Less reminding. More independence.» і підзаголовок, який пише розробник (про щоденні звички без нагадувань). Решта лендінгу однакова.
+  - `readSession` повертає ще `variant: Variant`; `ALLOWED_PROPS` + `'variant'`; `posthog.register` додає `variant`.
+  - Міграція `0002_variant.sql`: `alter table challenge_drafts add column variant text; alter table waitlist add column variant text;` і новий параметр `p_variant text` у `join_waitlist` (при конфлікті не змінюється, як і ціна). API пише `variant` з cookie.
+  - `adEvent(name: 'InitiateCheckout' | 'Lead'): void` — Meta (`fbq('track', name)`) і Google Ads (`gtag('event', 'conversion', { send_to: \`${GADS_ID}/${label}\` })`; label з `NEXT_PUBLIC_GADS_LABEL_CHECKOUT` / `NEXT_PUBLIC_GADS_LABEL_LEAD`); жодних параметрів, крім `value`/`currency` для `InitiateCheckout` (ціна в доларах, `USD`). No-op, якщо скрипти не завантажені.
+  - `<AdPixels />` у `layout.tsx` — через `next/script` (`afterInteractive`) завантажує Meta Pixel лише якщо є `NEXT_PUBLIC_META_PIXEL_ID`, і gtag лише якщо є `NEXT_PUBLIC_GADS_ID`; PageView шле сам базовий код. `checkout_started` → `adEvent('InitiateCheckout')`, `waitlist_joined` → `adEvent('Lead')` (виклик із тих самих місць, що й `track`). Ніколи `Purchase`.
+  - Метадані: `openGraph` і `twitter` (`summary_large_image`) з title/description, `metadataBase: new URL('https://levelup-landing.vercel.app')`.
+
+- [ ] **Step 1: Тести:** `resolveVariant(undefined, 'habits') === 'habits'`; `resolveVariant('wish', 'habits') === 'wish'`; `resolveVariant(undefined, 'xyz') === 'wish'`; `resolveVariant('bad', null) === 'wish'`; `sanitizeProps({ variant: 'habits' })` зберігає `variant`.
+- [ ] **Step 2:** `npm test` → FAIL.
+- [ ] **Step 3:** Реалізувати. До `.env.local.example` додати `NEXT_PUBLIC_META_PIXEL_ID=`, `NEXT_PUBLIC_GADS_ID=`, `NEXT_PUBLIC_GADS_LABEL_CHECKOUT=`, `NEXT_PUBLIC_GADS_LABEL_LEAD=`; у README — формат рекламних посилань `/?v=wish|habits&price=599|799&utm_source=…&utm_campaign=…&utm_content=…` і правило «один тест за раз».
+- [ ] **Step 4:** `npm test` → PASS; `npm run dev`: `/?v=habits` → заголовок «Less reminding. More independence.», потім `/?v=wish` → лишається habits; без ID пікселів у Network немає запитів до `facebook.net`/`googletagmanager.com`; із тестовим `NEXT_PUBLIC_META_PIXEL_ID` у Meta Pixel Helper видно PageView, InitiateCheckout, Lead.
+- [ ] **Step 5:** `npm run lint`, `npm run build` → успішно. Commit `feat: message variants, ad pixels and link previews`.
+
+### Task 12: Деплой і наскрізна перевірка
 
 **Files:** без нових (крім можливих виправлень).
 
 - [ ] **Step 1 (власник):** створити порожній GitHub-репозиторій `levelup-landing`; `git remote add origin …`; `git push -u origin main`.
 - [ ] **Step 2 (власник):** Vercel → Add New Project → імпорт `levelup-landing`, ім'я проєкту `levelup-landing` (адреса `levelup-landing.vercel.app`); додати env зі `.env.local.example` (`CONTACT_EMAIL` порожній).
-- [ ] **Step 3:** Застосувати `supabase/migrations/0001_landing.sql` у SQL Editor нового Supabase-проєкту.
+- [ ] **Step 3:** Застосувати `supabase/migrations/0001_landing.sql` і `0002_variant.sql` у SQL Editor нового Supabase-проєкту.
 - [ ] **Step 4: Перевірка на продакшені** (телефон + десктоп), відповідно до розділу «Готовність» специфікації:
   - `/?price=799&utm_source=test` → у builder і checkout `$7.99`; потім `/?price=599` → лишається `$7.99`.
   - Обидва сценарії до checkout; перезавантаження на кожному кроці зберігає стан.
   - «Start subscription» → «You have not been charged.»; email двічі (різний регістр) → один рядок у `waitlist` з `price_id = monthly_799`, у `challenge_drafts` статус `waitlisted`, без `childName` у `challenge`.
-  - PostHog → Activity: усі 11 подій із `price_id`, без назв/імен/email.
+  - PostHog → Activity: усі 11 подій із `price_id` і `variant`, без назв/імен/email.
+  - `/?v=habits` у новому браузері → заголовок habits, `variant = habits` у PostHog і в `waitlist`.
+  - Посилання в Telegram/iMessage показує картинку й опис.
 - [ ] **Step 5:** Commit виправлень (якщо були) і push.
