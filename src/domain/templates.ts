@@ -84,13 +84,14 @@ const TEMPLATES: Record<TemplateId, TemplateSeed> = {
 export const WISH_TYPES = ["bicycle", "lego", "video-game", "family-trip", "experience", "other"] as const;
 export type WishType = (typeof WISH_TYPES)[number];
 
-const WISHES: Record<WishType, { title: string; emoji: string; kind: RewardKind }> = {
-  bicycle: { title: "New bicycle", emoji: "🚲", kind: "item" },
-  lego: { title: "LEGO set", emoji: "🧱", kind: "item" },
-  "video-game": { title: "Video game", emoji: "🎮", kind: "item" },
-  "family-trip": { title: "Family trip", emoji: "🏕️", kind: "experience" },
-  experience: { title: "Special experience", emoji: "🎢", kind: "experience" },
-  other: { title: "Something special", emoji: "🎁", kind: "item" },
+// `phrase` reads inside a sentence ("Earn a new bicycle").
+const WISHES: Record<WishType, { title: string; phrase: string; emoji: string; kind: RewardKind }> = {
+  bicycle: { title: "New bicycle", phrase: "a new bicycle", emoji: "🚲", kind: "item" },
+  lego: { title: "LEGO set", phrase: "a LEGO set", emoji: "🧱", kind: "item" },
+  "video-game": { title: "Video game", phrase: "a video game", emoji: "🎮", kind: "item" },
+  "family-trip": { title: "Family trip", phrase: "a family trip", emoji: "🏕️", kind: "experience" },
+  experience: { title: "Special experience", phrase: "a special experience", emoji: "🎢", kind: "experience" },
+  other: { title: "Something special", phrase: "something special", emoji: "🎁", kind: "item" },
 };
 
 export const FOCUS_AREAS = ["reading", "activity", "chores", "school", "creativity"] as const;
@@ -110,7 +111,8 @@ export function templateInfo(id: TemplateId): { title: string; emoji: string; go
 }
 
 export function wishInfo(w: WishType): { title: string; emoji: string; kind: RewardKind } {
-  return { ...WISHES[w] };
+  const { title, emoji, kind } = WISHES[w];
+  return { title, emoji, kind };
 }
 
 export function focusTemplate(f: FocusArea): TemplateId {
@@ -169,15 +171,16 @@ const clip = (s: string, max: number) => (s.length > max ? s.slice(0, max).trimE
 export function buildWishChallenge(wish: WishType, customTitle: string | null, focus: FocusArea, startDate: string): Challenge {
   const w = WISHES[wish];
   const own = customTitle?.trim();
-  const rewardTitle = clip(wish === "other" && own ? own : w.title, 60);
+  const custom = wish === "other" && own ? clip(own, 60) : null;
+  const rewardTitle = custom ?? w.title;
   const base = getTemplate(FOCUS_TEMPLATE[focus], startDate);
   return {
     ...base,
     scenario: "wish",
     templateId: "save-for-wish",
     category: "personal",
-    title: clip(`Earn a ${rewardTitle}`, 60),
-    goal: `Earn ${rewardTitle} by completing tasks`.slice(0, 200),
+    title: clip(custom ? `Earn: ${custom}` : `Earn ${w.phrase}`, 60),
+    goal: (custom ? `Earn "${custom}" by completing tasks` : `Earn ${w.phrase} by completing tasks`).slice(0, 200),
     reward: { kind: w.kind, title: rewardTitle, emoji: w.emoji },
   };
 }

@@ -33,7 +33,8 @@ export type BuilderAction =
   | { type: "removeTask"; id: string }
   | { type: "childName"; value: string }
   | { type: "goto"; step: Step }
-  | { type: "restore"; challenge: Challenge };
+  | { type: "restore"; challenge: Challenge }
+  | { type: "hydrate"; state: BuilderState };
 
 export const MAX_TASKS = 10;
 export const CHILD_NAME_MAX = 20;
@@ -85,6 +86,8 @@ export function builderReducer(s: BuilderState, a: BuilderAction): BuilderState 
       return { ...s, step: a.step };
     case "restore":
       return { ...s, scenario: a.challenge.scenario, challenge: a.challenge, step: 3 };
+    case "hydrate":
+      return a.state;
   }
 }
 

@@ -41,7 +41,9 @@ describe("buildWishChallenge", () => {
     expect(c.category).toBe("personal");
     expect(c.reward.kind).toBe("item");
     expect(c.reward.title).toBe(wishInfo("bicycle").title);
-    expect(c.title).toBe(`Earn a ${wishInfo("bicycle").title}`);
+    expect(c.title).toBe("Earn a new bicycle");
+    expect(buildWishChallenge("lego", null, "reading", "2027-01-04").title).toBe("Earn a LEGO set");
+    expect(buildWishChallenge("other", "Trip to the zoo", "reading", "2027-01-04").title).toBe("Earn: Trip to the zoo");
     expect(c.tasks.map((t) => t.title)).toEqual(getTemplate("daily-reading", "2027-01-04").tasks.map((t) => t.title));
     expect(ChallengeSchema.safeParse(c).success).toBe(true);
   });

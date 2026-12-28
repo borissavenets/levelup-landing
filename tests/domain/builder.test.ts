@@ -88,6 +88,16 @@ describe("builderReducer", () => {
     expect(s.scenario).toBe("goal");
   });
 
+  it("hydrate replaces the whole state with a stored one", () => {
+    const stored = run([
+      { type: "scenario", scenario: "wish" },
+      { type: "wish", wish: "lego", customTitle: null, focus: "reading", today: TODAY },
+      { type: "goto", step: 4 },
+      { type: "childName", value: "Max" },
+    ]);
+    expect(builderReducer(initialState(), { type: "hydrate", state: stored })).toEqual(stored);
+  });
+
   it("trims the child's name to 20 characters", () => {
     expect(run([{ type: "childName", value: "x".repeat(30) }]).childName).toHaveLength(20);
   });
