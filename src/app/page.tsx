@@ -1,10 +1,22 @@
-import { PreviewPanel } from "@/components/preview/PreviewPanel";
-import { getTemplate } from "@/domain/templates";
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Benefits } from "@/components/landing/Benefits";
+import { FinalCta } from "@/components/landing/FinalCta";
+import { Footer } from "@/components/landing/Footer";
+import { TrackOnMount } from "@/components/TrackOnMount";
+import { en } from "@/messages/en";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-xl px-4 py-8">
-      <PreviewPanel challenge={getTemplate("daily-reading", "2027-01-04")} childName="" own={false} />
-    </main>
+    <>
+      <TrackOnMount event="landing_view" />
+      <main>
+        <Hero title={en.hero.title} subtitle={en.hero.subtitle} />
+        <HowItWorks />
+        <Benefits />
+        <FinalCta />
+      </main>
+      <Footer />
+    </>
   );
 }
