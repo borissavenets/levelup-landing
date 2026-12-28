@@ -20,6 +20,11 @@ export function AnalyticsProvider({ sid, priceId, variant }: { sid: string | nul
       capture_pageview: false,
       capture_pageleave: false,
       disable_session_recording: true,
+      // These can carry element text (mission titles); keep them off even if enabled in project settings.
+      rageclick: false,
+      capture_dead_clicks: false,
+      enable_heatmaps: false,
+      capture_exceptions: false,
       persistence: "localStorage+cookie",
       ...(sid ? { bootstrap: { distinctID: sid } } : {}),
     });

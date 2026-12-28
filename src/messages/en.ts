@@ -75,6 +75,7 @@ export const en = {
     back: "Back",
     next: "Next",
     exampleNote: "Example challenge — yours appears here as you build it.",
+    resume: "Continue with “{title}” →",
     scenario: {
       title: "How do you want to start?",
       subtitle: "Both paths build the same kind of challenge. You can change everything later.",
@@ -138,7 +139,8 @@ export const en = {
       edit: "Edit challenge",
     },
     errors: {
-      invalid: "Give the challenge a name, a reward and at least one task with a name.",
+      invalid:
+        "Almost there: the challenge needs a name and a reward, and each task needs a name, an emoji and at least one day.",
       start_in_past: "The start date can't be in the past.",
     },
   },

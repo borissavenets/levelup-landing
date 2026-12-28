@@ -8,7 +8,7 @@ import { isReadyForCheckout } from "@/domain/challenge";
 import { loadState } from "@/domain/builder";
 import { localToday } from "@/domain/preview";
 import { formatPrice, priceById, type PriceId } from "@/domain/pricing";
-import { postStatus, readLocal } from "@/lib/draft-sync";
+import { fetchServerDraft, postStatus, readLocal } from "@/lib/draft-sync";
 import { track } from "@/lib/track";
 import { adEvent } from "@/lib/ad-pixels";
 import { en } from "@/messages/en";
@@ -29,17 +29,28 @@ export function CheckoutView({ priceId }: { priceId: PriceId }) {
   const price = priceById(priceId);
 
   useEffect(() => {
-    const c = loadState(readLocal())?.challenge;
-    if (!c || !isReadyForCheckout(c, localToday()).ok) {
-      router.replace("/build");
-      return;
-    }
-    setChallenge(c);
-    if (!viewed.current) {
-      viewed.current = true;
-      track("checkout_viewed", { template_id: c.templateId ?? "blank", scenario_type: c.scenario });
-      void postStatus("checkout_viewed");
-    }
+    let cancelled = false;
+    const today = localToday();
+    const show = (c: Challenge | null | undefined) => {
+      if (cancelled) return;
+      if (!c || !isReadyForCheckout(c, today).ok) {
+        router.replace("/build");
+        return;
+      }
+      setChallenge(c);
+      if (!viewed.current) {
+        viewed.current = true;
+        track("checkout_viewed", { template_id: c.templateId ?? "blank", scenario_type: c.scenario });
+        void postStatus("checkout_viewed");
+      }
+    };
+    const local = loadState(readLocal())?.challenge;
+    // Browsers that block storage and arrive by a full page load: fall back to the server copy.
+    if (local) show(local);
+    else void fetchServerDraft().then(show);
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   if (!challenge) {

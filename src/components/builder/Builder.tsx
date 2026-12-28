@@ -9,6 +9,8 @@ import { getTemplate } from "@/domain/templates";
 import { fetchServerDraft, flushServerDraft, readLocal, saveServerDraft, writeLocal } from "@/lib/draft-sync";
 import { track } from "@/lib/track";
 import { en } from "@/messages/en";
+import { fill } from "@/messages/format";
+import { secondaryButton } from "@/components/ui/styles";
 import { PreviewPanel } from "@/components/preview/PreviewPanel";
 import { Stepper } from "./Stepper";
 import { StepScenario } from "./StepScenario";
@@ -25,13 +27,24 @@ export function Builder() {
   const [today, setToday] = useState<string | null>(null);
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [leaving, setLeaving] = useState(false);
+  const [desktop, setDesktop] = useState(false);
   const lastStep = useRef<Step>(1);
+
+  // The preview column is always visible from 1024px; below that only on the Preview tab.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Restore: localStorage first, then the server copy for this browser session, else a fresh start.
   useEffect(() => {
-    setToday(localToday());
+    const now = localToday();
+    setToday(now);
     track("demo_started");
-    const local = loadState(readLocal());
+    const local = loadState(readLocal(), now);
     if (local) {
       dispatch({ type: "hydrate", state: local });
       lastStep.current = local.step;
@@ -107,6 +120,11 @@ export function Builder() {
         </div>
 
         <div className={pane === "preview" ? "hidden lg:block" : ""}>
+          {state.step <= 2 && state.challenge && (
+            <button type="button" className={`${secondaryButton} mb-4 border-accent text-accent`} onClick={() => act({ type: "goto", step: 3 })}>
+              {fill(t.resume, { title: state.challenge.title.trim() || "…" })}
+            </button>
+          )}
           {state.step === 1 && (
             <StepScenario selected={state.scenario} onPick={(scenario) => {
               track("scenario_selected", { scenario_type: scenario });
@@ -145,7 +163,7 @@ export function Builder() {
             />
           )}
           {state.step === 4 && state.challenge && (
-            <StepReview challenge={state.challenge} busy={leaving || !readiness?.ok} onContinue={toCheckout} onEdit={() => act({ type: "goto", step: 3 })} />
+            <StepReview challenge={state.challenge} error={error} busy={leaving || !readiness?.ok} onContinue={toCheckout} onEdit={() => act({ type: "goto", step: 3 })} />
           )}
           {state.step >= 2 && state.step < 4 && (
             <button type="button" className="mt-4 text-sm text-ink/60" onClick={() => act({ type: "goto", step: (state.step - 1) as Step })}>
@@ -157,7 +175,12 @@ export function Builder() {
 
       <aside className={`lg:sticky lg:top-6 lg:block lg:w-[380px] lg:shrink-0 ${pane === "edit" ? "hidden" : ""}`}>
         {!state.challenge && <p className="mb-3 text-center text-xs text-ink/60">{t.exampleNote}</p>}
-        <PreviewPanel challenge={shown} childName={state.challenge ? state.childName : ""} own={Boolean(state.challenge)} />
+        <PreviewPanel
+          challenge={shown}
+          childName={state.challenge ? state.childName : ""}
+          own={Boolean(state.challenge)}
+          visible={desktop || pane === "preview"}
+        />
       </aside>
     </div>
   );

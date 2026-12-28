@@ -29,6 +29,11 @@ export const ALLOWED_PROPS = [
 
 const MAX_STRING = 40;
 
+/** `child_preview_viewed` means the parent actually saw the kid view of their own challenge, once. */
+export function shouldReportPreview(p: { own: boolean; view: "child" | "parent"; visible: boolean; reported: boolean }): boolean {
+  return p.own && p.view === "child" && p.visible && !p.reported;
+}
+
 export function sanitizeProps(p: Record<string, unknown>): Record<string, string | number | boolean> {
   const out: Record<string, string | number | boolean> = {};
   for (const key of ALLOWED_PROPS) {

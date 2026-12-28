@@ -5,7 +5,19 @@ import { primaryButton, secondaryButton } from "@/components/ui/styles";
 
 const t = en.builder.review;
 
-export function StepReview({ challenge, busy, onContinue, onEdit }: { challenge: Challenge; busy: boolean; onContinue: () => void; onEdit: () => void }) {
+export function StepReview({
+  challenge,
+  error,
+  busy,
+  onContinue,
+  onEdit,
+}: {
+  challenge: Challenge;
+  error: string | null;
+  busy: boolean;
+  onContinue: () => void;
+  onEdit: () => void;
+}) {
   return (
     <section className="flex flex-col gap-4">
       <div>
@@ -13,6 +25,7 @@ export function StepReview({ challenge, busy, onContinue, onEdit }: { challenge:
         <p className="mt-1 text-sm text-ink/70">{t.subtitle}</p>
       </div>
       <ParentPreview challenge={challenge} />
+      {error && <p role="alert" className="text-sm text-warning">{error}</p>}
       <button type="button" className={primaryButton} disabled={busy} onClick={onContinue}>{t.continue}</button>
       <button type="button" className={secondaryButton} onClick={onEdit}>{t.edit}</button>
     </section>

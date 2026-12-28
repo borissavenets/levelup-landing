@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, FrequencySchema, REWARD_KINDS, type Challenge, type Task } from "./challenge";
+import { CATEGORIES, REWARD_KINDS, isReadyForCheckout, type Challenge, type Task } from "./challenge";
 import { nextMonday } from "./preview";
 import {
   WISH_TYPES,
@@ -54,6 +54,9 @@ export function builderReducer(s: BuilderState, a: BuilderAction): BuilderState 
       if (a.scenario === s.scenario) return { ...s, step: 2 };
       return { ...s, scenario: a.scenario, wish: null, challenge: null, step: 2 };
     case "template": {
+      // Going back and tapping the same template again keeps the parent's edits.
+      const current = s.challenge && s.challenge.scenario === "goal" ? s.challenge.templateId ?? "blank" : null;
+      if (current === a.id) return { ...s, step: 3 };
       const start = nextMonday(a.today);
       const challenge = a.id === "blank" ? blankChallenge(start) : getTemplate(a.id, start);
       return { ...s, scenario: "goal", wish: null, challenge, step: 3 };
@@ -107,7 +110,12 @@ const DraftChallengeSchema = z.object({
         id: z.string().min(1).max(40),
         title: z.string().max(50),
         emoji: z.string().max(16),
-        frequency: FrequencySchema,
+        // Mid-edit a "some days" task may have every day unticked; checkout still requires at least one.
+        frequency: z.discriminatedUnion("type", [
+          z.object({ type: z.literal("daily") }),
+          z.object({ type: z.literal("days"), days: z.array(z.number().int().min(1).max(7)).max(7) }),
+          z.object({ type: z.literal("perWeek"), times: z.number().int().min(1).max(7) }),
+        ]),
         xp: z.number().int().min(0).max(100),
         coins: z.number().int().min(0).max(100),
       }),
@@ -127,8 +135,11 @@ const StateSchema = z.object({
   childName: z.string().max(CHILD_NAME_MAX),
 });
 
-/** Restores the builder from localStorage; null for anything missing, corrupt, outdated or inconsistent. */
-export function loadState(raw: string | null): BuilderState | null {
+/**
+ * Restores the builder from localStorage; null for anything missing, corrupt, outdated or inconsistent.
+ * With `today`, a stored review step that can no longer go to checkout (e.g. the start date passed) reopens step 3.
+ */
+export function loadState(raw: string | null, today?: string): BuilderState | null {
   if (!raw) return null;
   let data: unknown;
   try {
@@ -140,6 +151,7 @@ export function loadState(raw: string | null): BuilderState | null {
   if (!r.success) return null;
   const s = r.data as BuilderState;
   if (s.step >= 3 && !s.challenge) return { ...s, step: s.scenario ? 2 : 1 };
+  if (s.step === 4 && today && !isReadyForCheckout(s.challenge, today).ok) return { ...s, step: 3 };
   return s;
 }
 

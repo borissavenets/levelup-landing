@@ -7,19 +7,23 @@ import type { ClientDraftStatus } from "@/server/requests";
 // Browser side of draft persistence. localStorage is the source of truth for the builder;
 // the server copy is a best-effort backup (and what we analyse later). Failures never reach the user.
 
+// In-memory copy for browsers that block storage: it survives client-side navigation (builder → checkout).
+let memory: string | null = null;
+
 export function readLocal(): string | null {
   try {
-    return window.localStorage.getItem(STORAGE_KEY);
+    return window.localStorage.getItem(STORAGE_KEY) ?? memory;
   } catch {
-    return null;
+    return memory;
   }
 }
 
 export function writeLocal(value: string): void {
+  memory = value;
   try {
     window.localStorage.setItem(STORAGE_KEY, value);
   } catch {
-    // Private mode or storage full: the builder still works for this visit.
+    // Private mode or storage full: the in-memory copy carries this visit.
   }
 }
 

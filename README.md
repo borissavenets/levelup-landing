@@ -44,3 +44,10 @@ https://levelup-landing.vercel.app/?v=wish&price=599&utm_source=facebook&utm_cam
 ## Ad pixels
 
 Set `NEXT_PUBLIC_META_PIXEL_ID` and/or `NEXT_PUBLIC_GADS_ID` (+ the two conversion labels) to switch them on. They receive PageView, `InitiateCheckout` ("Start subscription", with the price) and `Lead` (early access sign-up). Never `Purchase`, never challenge texts or emails.
+
+The code turns off Meta's automatic configuration and Google's enhanced conversions. Also keep them off in the dashboards, or the pixels may read button texts and the email field:
+
+- Meta Events Manager → the pixel → Settings: **Automatic advanced matching: Off**, **Track events automatically without code: Off**.
+- Google Ads → Conversions → Settings: **Enhanced conversions: Off**.
+
+PostHog: leave autocapture, session replay and heatmaps off in project settings (the code also forces them off).

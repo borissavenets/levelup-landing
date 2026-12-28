@@ -3,21 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import type { Challenge } from "@/domain/challenge";
 import { track } from "@/lib/track";
+import { shouldReportPreview } from "@/domain/analytics";
 import { en } from "@/messages/en";
 import { ChildPreview } from "./ChildPreview";
 import { ParentPreview } from "./ParentPreview";
 
-/** Parent / Kid toggle. `own` marks the parent's own challenge (not an example) for the preview event. */
-export function PreviewPanel({ challenge, childName, own }: { challenge: Challenge; childName: string; own: boolean }) {
+/**
+ * Parent / Kid toggle. `own` marks the parent's own challenge (not an example); `visible` is false while the panel is
+ * mounted but hidden (phone layout on the Edit tab), so the preview event only counts real views.
+ */
+export function PreviewPanel({ challenge, childName, own, visible = true }: { challenge: Challenge; childName: string; own: boolean; visible?: boolean }) {
   const [view, setView] = useState<"child" | "parent">("child");
   const reported = useRef(false);
 
   useEffect(() => {
-    if (own && view === "child" && !reported.current) {
+    if (shouldReportPreview({ own, view, visible, reported: reported.current })) {
       reported.current = true;
       track("child_preview_viewed", { template_id: challenge.templateId ?? "blank", scenario_type: challenge.scenario });
     }
-  }, [own, view, challenge.templateId, challenge.scenario]);
+  }, [own, view, visible, challenge.templateId, challenge.scenario]);
 
   const tabs = [
     ["child", en.preview.childTab],
