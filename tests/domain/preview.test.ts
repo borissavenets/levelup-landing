@@ -39,7 +39,12 @@ describe("levelFor", () => {
 
   it("shows progress towards the next level", () => {
     // Fighter starts at 15% of 1000 = 150, Pro at 350: 250 is halfway.
-    expect(levelFor(250, 1000)).toMatchObject({ name: "Fighter", pct: 50 });
+    expect(levelFor(250, 1000)).toMatchObject({ name: "Fighter", pct: 50, nextAt: 350 });
+  });
+
+  it("tells the XP needed for the next level", () => {
+    expect(levelFor(0, 560).nextAt).toBe(84);
+    expect(levelFor(560, 560).nextAt).toBeNull();
   });
 
   it("handles a challenge without XP", () => {

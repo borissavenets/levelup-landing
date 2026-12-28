@@ -67,17 +67,17 @@ export function challengeTotals(c: Challenge): ChallengeTotals {
 export const LEVEL_NAMES = ["Rookie", "Fighter", "Pro", "Master", "Legend", "Champion"] as const;
 const LEVEL_SHARES = [0, 0.15, 0.35, 0.6, 0.85, 1];
 
-export interface LevelInfo { index: number; name: string; pct: number; nextName: string | null }
+export interface LevelInfo { index: number; name: string; pct: number; nextName: string | null; nextAt: number | null }
 
 export function levelFor(xp: number, maxXp: number): LevelInfo {
-  if (maxXp <= 0) return { index: 0, name: LEVEL_NAMES[0], pct: 0, nextName: LEVEL_NAMES[1] };
+  if (maxXp <= 0) return { index: 0, name: LEVEL_NAMES[0], pct: 0, nextName: LEVEL_NAMES[1], nextAt: null };
   const share = xp / maxXp;
   let index = 0;
   for (let i = LEVEL_SHARES.length - 1; i >= 0; i--) {
     if (share >= LEVEL_SHARES[i]) { index = i; break; }
   }
-  if (index === LEVEL_NAMES.length - 1) return { index, name: LEVEL_NAMES[index], pct: 100, nextName: null };
+  if (index === LEVEL_NAMES.length - 1) return { index, name: LEVEL_NAMES[index], pct: 100, nextName: null, nextAt: null };
   const from = LEVEL_SHARES[index], to = LEVEL_SHARES[index + 1];
   const pct = Math.round(((share - from) / (to - from)) * 100);
-  return { index, name: LEVEL_NAMES[index], pct, nextName: LEVEL_NAMES[index + 1] };
+  return { index, name: LEVEL_NAMES[index], pct, nextName: LEVEL_NAMES[index + 1], nextAt: Math.ceil(maxXp * to) };
 }
