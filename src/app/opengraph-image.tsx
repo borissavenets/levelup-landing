@@ -23,7 +23,7 @@ export default function OpengraphImage() {
       >
         <div style={{ fontSize: 44, fontWeight: 800, color: "#00e5ff", letterSpacing: 4 }}>LEVEL UP</div>
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1, marginTop: 28, maxWidth: 1000 }}>{en.hero.title}</div>
-        <div style={{ fontSize: 30, marginTop: 28, color: "#b9bfe8", maxWidth: 950 }}>{`${en.landing.eyebrow} · ${en.landing.heroNote}`}</div>
+        <div style={{ fontSize: 30, marginTop: 28, color: "#b9bfe8", maxWidth: 950 }}>{`${en.landing.eyebrow} · ${en.landing.facts.slice(1, 3).join(" · ")}`}</div>
         <div style={{ display: "flex", marginTop: 44, height: 14, width: 520, borderRadius: 7, background: "#1d2140" }}>
           <div style={{ width: "62%", borderRadius: 7, background: "linear-gradient(90deg, #00e5ff, #b14bff)" }} />
         </div>

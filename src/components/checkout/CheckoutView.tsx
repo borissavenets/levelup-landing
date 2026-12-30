@@ -16,6 +16,9 @@ import { Card } from "@/components/ui/Card";
 import { primaryButton } from "@/components/ui/styles";
 import { ParentPreview } from "@/components/preview/ParentPreview";
 import { WaitlistForm } from "./WaitlistForm";
+import { SafetyStrip } from "@/components/landing/SafetyStrip";
+import { Faq } from "@/components/landing/Faq";
+import { checkoutFaq } from "@/messages/faq";
 
 const t = en.checkout;
 
@@ -81,6 +84,7 @@ export function CheckoutView({ priceId }: { priceId: PriceId }) {
               <span className="text-sm text-ink/70">{t.perMonth}</span>
             </div>
             <div className="text-xs text-ink/70">{t.billing} · {t.cancel}</div>
+            <div className="text-xs font-semibold text-accent">{en.landing.foundingNote}</div>
             <ul className="flex flex-col gap-1.5 text-sm">
               {t.includes.map((line) => (
                 <li key={line} className="flex gap-2"><span className="text-success" aria-hidden="true">✓</span>{line}</li>
@@ -106,6 +110,8 @@ export function CheckoutView({ priceId }: { priceId: PriceId }) {
               : <span key={i}>{part}</span>,
             )}
           </p>
+          <SafetyStrip compact />
+          <Faq items={checkoutFaq()} />
           <Link href="/build" className="text-center text-sm text-ink/60">{t.back}</Link>
         </>
       ) : (

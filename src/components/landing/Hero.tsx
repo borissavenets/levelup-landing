@@ -18,7 +18,14 @@ export function Hero({ title, subtitle }: { title: string; subtitle: string }) {
           <Link href="/build" className={`${primaryButton} glow-pulse`}>{en.hero.cta}</Link>
           <a href="#how-it-works" className={secondaryButton}>{en.hero.secondaryCta}</a>
         </div>
-        <p className="text-xs text-ink/60">{en.landing.heroNote}</p>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink/60">
+          {en.landing.facts.map((f, i) => (
+            <li key={f} className="flex items-center gap-3">
+              {i > 0 && <span aria-hidden="true">·</span>}
+              {f}
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="flex flex-col items-center gap-2">
         <span className="text-xs font-semibold text-accent">{en.landing.tryIt}</span>
