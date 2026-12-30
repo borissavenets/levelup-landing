@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Exo_2, Inter, Orbitron } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { en } from "@/messages/en";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
@@ -9,9 +9,11 @@ import { isPriceId } from "@/domain/pricing";
 import { isVariant } from "@/domain/variants";
 import "./globals.css";
 
-const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"], weight: ["500", "800"] });
-const exo2 = Exo_2({ variable: "--font-exo2", subsets: ["latin"], weight: ["700", "800"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "600", "800"] });
+// Self-hosted (latin, variable weight): builds no longer depend on Google Fonts, whose
+// extension-less font URLs broke next/font/google on Vercel.
+const orbitron = localFont({ src: "./fonts/orbitron.woff2", variable: "--font-orbitron", weight: "400 900", display: "swap" });
+const exo2 = localFont({ src: "./fonts/exo2.woff2", variable: "--font-exo2", weight: "100 900", display: "swap" });
+const inter = localFont({ src: "./fonts/inter.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://levelup-lp.vercel.app"),
