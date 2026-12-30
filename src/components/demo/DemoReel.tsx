@@ -5,22 +5,15 @@ import { AnimatePresence, motion } from "motion/react";
 import { HeroAvatar } from "@/components/preview/HeroAvatar";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { en } from "@/messages/en";
+import { DEMO_SCENES, type DemoSceneId } from "@/domain/demo-timeline";
 
 // A scripted 30-second walk through the product loop, recorded to video for the landing and for ads.
 // Design size 360×640 (9:16); the page scales it up to the recording viewport.
 
 const t = en.demo;
 
-const SCENES = [
-  { id: "intro", ms: 3200 },
-  { id: "wish", ms: 5600 },
-  { id: "missions", ms: 6000 },
-  { id: "confirm", ms: 5200 },
-  { id: "levelup", ms: 4400 },
-  { id: "reward", ms: 4200 },
-  { id: "outro", ms: 3600 },
-] as const;
-type SceneId = (typeof SCENES)[number]["id"];
+const SCENES = DEMO_SCENES;
+type SceneId = DemoSceneId;
 
 /** Elapsed ms within the current scene, ticking every 100ms. */
 function useClock(running: boolean) {
@@ -36,6 +29,10 @@ function useClock(running: boolean) {
 
 export function DemoReel({ loop = true }: { loop?: boolean }) {
   const [i, setI] = useState(0);
+  // Wall-clock start of the reel, read by the recording script to trim the video exactly at scene 1.
+  useEffect(() => {
+    (window as unknown as { __reelStart?: number }).__reelStart ??= Date.now();
+  }, []);
   useEffect(() => {
     const id = setTimeout(() => setI((n) => (n + 1 < SCENES.length ? n + 1 : loop ? 0 : n)), SCENES[i].ms);
     return () => clearTimeout(id);
@@ -67,6 +64,7 @@ function Scene({ id }: { id: SceneId }) {
   switch (id) {
     case "intro": return <Intro />;
     case "wish": return <Wish />;
+    case "challenge": return <ChallengeReady />;
     case "missions": return <Missions />;
     case "confirm": return <Confirm />;
     case "levelup": return <LevelUp />;
@@ -78,7 +76,11 @@ function Scene({ id }: { id: SceneId }) {
 function Caption({ step, text }: { step?: number; text: string }) {
   return (
     <div className="px-6 pt-10">
-      {step && <div className="font-display text-xs font-extrabold tracking-widest text-accent-2">STEP {step}</div>}
+      {step && (
+        <div className="font-display text-xs font-extrabold uppercase tracking-widest text-accent-2">
+          Step {step} · {en.landing.how[step - 1].title.replace(/\.$/, "")}
+        </div>
+      )}
       <div className="mt-1 font-display text-[26px] font-extrabold leading-tight">{text}</div>
     </div>
   );
@@ -124,9 +126,9 @@ function Intro() {
 
 function Wish() {
   const ms = useClock(true);
-  const picked = ms > 1400;
-  const focus = ms > 2800;
-  const built = ms > 4200;
+  const picked = ms > 1100;
+  const focus = ms > 2200;
+  const built = ms > 3300;
   return (
     <>
       <Caption step={1} text={t.wishCaption} />
@@ -139,7 +141,7 @@ function Wish() {
               <div key={w.title} className={`relative flex flex-col items-center gap-1 rounded-[12px] border p-2 text-center text-[11px] transition ${active ? "border-accent bg-accent/10" : "border-edge bg-card"}`}>
                 <span className="text-xl">{w.emoji}</span>
                 {w.title}
-                {n === 0 && <Tap show={ms > 1100 && ms < 1700} />}
+                {n === 0 && <Tap show={ms > 800 && ms < 1400} />}
               </div>
             );
           })}
@@ -149,14 +151,58 @@ function Wish() {
           {t.focus.map((f, n) => (
             <span key={f} className={`relative rounded-full border px-2.5 py-1 text-[11px] transition ${focus && n === 1 ? "border-accent bg-accent/10 text-accent" : "border-edge bg-card-solid"}`}>
               {f}
-              {n === 1 && <Tap show={ms > 2500 && ms < 3100} />}
+              {n === 1 && <Tap show={ms > 1900 && ms < 2500} />}
             </span>
           ))}
         </div>
+        <AnimatePresence>
+          {picked && (
+            <motion.div className="rounded-[12px] border border-edge bg-card p-3 text-xs" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="text-ink/60">{t.goalLabel}</div>
+              <div className="mt-1 font-semibold">🚲 {t.goalText}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div className={`relative mt-auto flex min-h-10 items-center justify-center rounded-[12px] bg-gradient-to-r from-accent to-accent-2 font-display text-xs font-extrabold text-[#05060d] transition ${built ? "scale-95" : ""}`}>
           {built ? t.built : t.build}
-          <Tap show={ms > 3900 && ms < 4500} />
+          <Tap show={ms > 3000 && ms < 3600} />
         </div>
+      </Phone>
+    </>
+  );
+}
+
+function ChallengeReady() {
+  const ms = useClock(true);
+  return (
+    <>
+      <Caption step={2} text={t.challengeCaption} />
+      <Phone who={t.parent}>
+        <div className="font-display text-base font-extrabold">{t.challengeTitle}</div>
+        <div className="flex flex-wrap gap-1.5 text-[11px]">
+          {t.challengeMeta.map((m) => (
+            <span key={m} className="rounded-full border border-edge bg-card-solid px-2.5 py-1">{m}</span>
+          ))}
+        </div>
+        <div className="text-[11px] font-semibold tracking-wide text-ink/60">{t.challengeTasks}</div>
+        {t.challengeMissions.map((m, n) => (
+          <motion.div
+            key={m.title}
+            className="flex items-center justify-between rounded-[12px] border border-edge bg-card-solid px-3 py-2 text-sm"
+            initial={{ opacity: 0, x: -12 }}
+            animate={ms > 300 + n * 450 ? { opacity: 1, x: 0 } : {}}
+          >
+            <span>{m.title}</span>
+            <span className="text-[10px] text-ink/60">{m.when}</span>
+          </motion.div>
+        ))}
+        <motion.div
+          className="mt-auto rounded-[12px] border border-accent-2 bg-card p-3 text-xs"
+          initial={{ opacity: 0 }}
+          animate={ms > 1900 ? { opacity: 1 } : {}}
+        >
+          🚲 {t.rewardName} · <span className="text-ink/70">{t.challengeRule}</span>
+        </motion.div>
       </Phone>
     </>
   );
@@ -168,7 +214,7 @@ function Missions() {
   const xp = done.filter(Boolean).length * 10;
   return (
     <>
-      <Caption step={2} text={t.missionsCaption} />
+      <Caption step={3} text={t.missionsCaption} />
       <Phone who={t.kid}>
         <div className="flex items-center gap-3">
           <HeroAvatar level={0} size={48} />
@@ -252,6 +298,9 @@ function LevelUp() {
   const leveled = ms > 900;
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
+      <div className="absolute left-6 top-10 font-display text-xs font-extrabold uppercase tracking-widest text-accent-2">
+        Step 4 · {en.landing.how[3].title.replace(/\.$/, "")}
+      </div>
       <motion.div animate={leveled ? { scale: [1, 1.25, 1] } : {}} transition={{ duration: 0.6 }}>
         <HeroAvatar level={leveled ? 1 : 0} size={120} />
       </motion.div>
@@ -286,7 +335,7 @@ function Reward() {
   const unlocked = ms > 2400;
   return (
     <>
-      <Caption step={4} text={t.rewardCaption} />
+      <Caption step={5} text={t.rewardCaption} />
       <div className="mx-5 mt-8 flex flex-col gap-4 rounded-[20px] border border-edge bg-card p-5">
         <div className="flex items-center justify-between text-sm font-semibold">
           <span>🚲 {t.rewardName}</span>
