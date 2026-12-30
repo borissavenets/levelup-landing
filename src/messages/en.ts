@@ -49,7 +49,25 @@ export const en = {
     facts: ["Ages 8–12", "Any phone or tablet", "Set up in 3 minutes", "Cancel anytime"],
     pain: {
       title: "Sound familiar?",
-      lines: ["“I've said it five times.”", "“The sticker chart lasted a week.”", "“I don't want to pay for every chore.”"],
+      subtitle: "Most parents of 8–12 year-olds have been here. LEVEL UP is built to fix exactly this.",
+      fixLabel: "With LEVEL UP",
+      items: [
+        {
+          emoji: "📣",
+          quote: "“I've said it five times.”",
+          fix: "Missions remind them, not you. Your kid sees exactly what's left for today.",
+        },
+        {
+          emoji: "📉",
+          quote: "“The sticker chart lasted a week.”",
+          fix: "Levels, streaks and a goal they chose keep it going for weeks, not days.",
+        },
+        {
+          emoji: "💸",
+          quote: "“I don't want to pay for every chore.”",
+          fix: "One reward you agree on together, earned over weeks — not cash per chore.",
+        },
+      ],
     },
     confirm: {
       eyebrow: "You stay in the loop",

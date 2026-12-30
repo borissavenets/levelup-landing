@@ -17,7 +17,7 @@ import { formatPrice, isPriceId, priceById } from "@/domain/pricing";
 import { en } from "@/messages/en";
 import { landingFaq } from "@/messages/faq";
 
-const SECTIONS = ["hero", "how-it-works", "you-confirm", "benefits", "safety", "founder", "faq", "get-started"] as const;
+const SECTIONS = ["hero", "pain", "how-it-works", "you-confirm", "benefits", "safety", "founder", "faq", "get-started"] as const;
 
 export default async function Home() {
   const jar = await cookies();
