@@ -2,7 +2,7 @@ import { en } from "@/messages/en";
 
 export function Benefits() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-14">
+    <section id="benefits" className="mx-auto w-full max-w-6xl px-4 py-14">
       <h2 className="mb-8 font-display text-2xl font-extrabold sm:text-3xl">{en.landing.benefitsTitle}</h2>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {en.landing.benefits.map((b) => (

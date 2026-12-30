@@ -8,6 +8,9 @@ import { TrackOnMount } from "@/components/TrackOnMount";
 import { COOKIE } from "@/lib/cookies";
 import { isVariant } from "@/domain/variants";
 import { en } from "@/messages/en";
+import { SectionTracker } from "@/components/landing/SectionTracker";
+
+const SECTIONS = ["hero", "how-it-works", "benefits", "get-started"] as const;
 
 export default async function Home() {
   const v = (await cookies()).get(COOKIE.variant)?.value;
@@ -15,6 +18,7 @@ export default async function Home() {
   return (
     <>
       <TrackOnMount event="landing_view" />
+      <SectionTracker ids={SECTIONS} />
       <main>
         <Hero title={copy.title} subtitle={copy.subtitle} />
         <HowItWorks />

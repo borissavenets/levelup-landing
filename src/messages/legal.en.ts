@@ -47,7 +47,7 @@ export const terms: LegalDoc = {
 
 export const privacy: LegalDoc = {
   title: "Privacy Policy",
-  updated: "Last updated: December 28, 2026",
+  updated: "Last updated: December 30, 2026",
   intro: "We keep data to the minimum needed to run the challenge builder and the early access list.",
   sections: [
     {
@@ -74,7 +74,8 @@ export const privacy: LegalDoc = {
     {
       heading: "Analytics and ads",
       body: [
-        "We use PostHog to count steps like opening the builder or the checkout. We don't record sessions and we never send challenge texts, names or emails to analytics.",
+        "We use PostHog to count steps like opening the builder or the checkout, and how far people scroll. We never send challenge texts, names or emails to analytics.",
+        "PostHog also records anonymized session replays to help us improve the page: they show clicks, scrolling and page layout, but every piece of text and every form field is masked, so what you type is never recorded.",
         "If advertising pixels (Meta, Google) are enabled, they receive only page views and whether checkout or the early access sign-up happened.",
       ],
     },

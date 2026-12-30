@@ -50,4 +50,4 @@ The code turns off Meta's automatic configuration and Google's enhanced conversi
 - Meta Events Manager → the pixel → Settings: **Automatic advanced matching: Off**, **Track events automatically without code: Off**.
 - Google Ads → Conversions → Settings: **Enhanced conversions: Off**.
 
-PostHog: leave autocapture, session replay and heatmaps off in project settings (the code also forces them off).
+PostHog: autocapture and heatmaps stay off (also forced off in code). Session replay is on with every text and input masked (`src/domain/posthog-config.ts`); turn on "Record user sessions" in the PostHog project settings for it to record.

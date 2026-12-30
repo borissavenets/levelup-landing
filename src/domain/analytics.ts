@@ -12,7 +12,8 @@ export type EventName =
   | "child_preview_viewed"
   | "checkout_viewed"
   | "checkout_started"
-  | "waitlist_joined";
+  | "waitlist_joined"
+  | "section_viewed";
 
 export const ALLOWED_PROPS = [
   "scenario_type",
@@ -23,6 +24,7 @@ export const ALLOWED_PROPS = [
   "wish_type",
   "price_id",
   "variant",
+  "section",
   "currency",
   "language",
 ] as const;

@@ -8,7 +8,7 @@ const EXAMPLE = getTemplate("active-kid", "2027-01-04");
 
 export function Hero({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-16 pt-6 lg:grid-cols-[1fr_380px] lg:pt-12">
+    <section id="hero" className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-16 pt-6 lg:grid-cols-[1fr_380px] lg:pt-12">
       <div className="flex flex-col gap-5">
         <div className="font-display text-lg font-extrabold text-accent drop-shadow-[0_0_8px_var(--color-accent)]">LEVEL UP</div>
         <div className="text-xs font-semibold uppercase tracking-widest text-accent-2">{en.landing.eyebrow}</div>
