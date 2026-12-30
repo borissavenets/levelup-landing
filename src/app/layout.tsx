@@ -14,7 +14,7 @@ const exo2 = Exo_2({ variable: "--font-exo2", subsets: ["latin"], weight: ["700"
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "600", "800"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://levelup-landing.vercel.app"),
+  metadataBase: new URL("https://levelup-landing-psi.vercel.app"),
   title: en.meta.title,
   description: en.meta.description,
   openGraph: {

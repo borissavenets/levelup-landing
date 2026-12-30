@@ -31,7 +31,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL Editor of t
 ## Ad links
 
 ```
-https://levelup-landing.vercel.app/?v=wish&price=599&utm_source=facebook&utm_campaign=wave1&utm_content=ad1
+https://levelup-landing-psi.vercel.app/?v=wish&price=599&utm_source=facebook&utm_campaign=wave1&utm_content=ad1
 ```
 
 - `v=wish|habits` — the hero message, matching the ad. `wish`: "Turn your child's wishes into achievements." `habits`: "Less reminding. More independence."
