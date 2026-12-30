@@ -32,7 +32,7 @@
 
 ## Обмеження
 
-- Окремий проєкт: папка `C:\Users\To\Documents\Projects\levelup-landing`, окремий GitHub-репозиторій `levelup-landing`, окремий проєкт на Vercel, окремий проєкт Supabase (регіон East US). Регіон Vercel — `iad1`. Адреса: `https://levelup-landing-psi.vercel.app` (власного домену поки немає).
+- Окремий проєкт: папка `C:\Users\To\Documents\Projects\levelup-landing`, окремий GitHub-репозиторій `levelup-landing`, окремий проєкт на Vercel, окремий проєкт Supabase (регіон East US). Регіон Vercel — `iad1`. Адреса: `https://levelup-lp.vercel.app` (власного домену поки немає).
 - Стек як у застосунку: Next.js 15 (App Router), React 19, Tailwind 4, TypeScript, zod, motion, vitest. Компоненти стилю й дитячих екранів копіюємо з `sport-challenge` (без залежності від нього).
 - Усі тексти UI — в одному файлі ресурсів (`messages/en.ts` або `en.json`), а не прямо в компонентах. Фреймворк i18n поки не потрібен.
 - Ціни — у конфігурації, не в компонентах.

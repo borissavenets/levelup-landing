@@ -21,7 +21,7 @@
 - `SUPABASE_SERVICE_ROLE_KEY` лише на сервері (`import 'server-only'`).
 - Mobile-first: без горизонтальної прокрутки на 360 px.
 - Без env-змінних Supabase/PostHog застосунок працює: API повертає 503, клієнт продовжує з `localStorage`, `track` — no-op.
-- Vercel region `iad1`. Адреса `https://levelup-landing-psi.vercel.app`.
+- Vercel region `iad1`. Адреса `https://levelup-lp.vercel.app`.
 - Коміти закінчуються рядком `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
@@ -295,7 +295,7 @@ levelup-landing/
   - Міграція `0002_variant.sql`: `alter table challenge_drafts add column variant text; alter table waitlist add column variant text;` і новий параметр `p_variant text` у `join_waitlist` (при конфлікті не змінюється, як і ціна). API пише `variant` з cookie.
   - `adEvent(name: 'InitiateCheckout' | 'Lead'): void` — Meta (`fbq('track', name)`) і Google Ads (`gtag('event', 'conversion', { send_to: \`${GADS_ID}/${label}\` })`; label з `NEXT_PUBLIC_GADS_LABEL_CHECKOUT` / `NEXT_PUBLIC_GADS_LABEL_LEAD`); жодних параметрів, крім `value`/`currency` для `InitiateCheckout` (ціна в доларах, `USD`). No-op, якщо скрипти не завантажені.
   - `<AdPixels />` у `layout.tsx` — через `next/script` (`afterInteractive`) завантажує Meta Pixel лише якщо є `NEXT_PUBLIC_META_PIXEL_ID`, і gtag лише якщо є `NEXT_PUBLIC_GADS_ID`; PageView шле сам базовий код. `checkout_started` → `adEvent('InitiateCheckout')`, `waitlist_joined` → `adEvent('Lead')` (виклик із тих самих місць, що й `track`). Ніколи `Purchase`.
-  - Метадані: `openGraph` і `twitter` (`summary_large_image`) з title/description, `metadataBase: new URL('https://levelup-landing-psi.vercel.app')`.
+  - Метадані: `openGraph` і `twitter` (`summary_large_image`) з title/description, `metadataBase: new URL('https://levelup-lp.vercel.app')`.
 
 - [ ] **Step 1: Тести:** `resolveVariant(undefined, 'habits') === 'habits'`; `resolveVariant('wish', 'habits') === 'wish'`; `resolveVariant(undefined, 'xyz') === 'wish'`; `resolveVariant('bad', null) === 'wish'`; `sanitizeProps({ variant: 'habits' })` зберігає `variant`.
 - [ ] **Step 2:** `npm test` → FAIL.
@@ -308,7 +308,7 @@ levelup-landing/
 **Files:** без нових (крім можливих виправлень).
 
 - [ ] **Step 1 (власник):** створити порожній GitHub-репозиторій `levelup-landing`; `git remote add origin …`; `git push -u origin main`.
-- [ ] **Step 2 (власник):** Vercel → Add New Project → імпорт `levelup-landing`, ім'я проєкту `levelup-landing` (адреса `levelup-landing-psi.vercel.app`); додати env зі `.env.local.example` (`CONTACT_EMAIL` порожній).
+- [ ] **Step 2 (власник):** Vercel → Add New Project → імпорт `levelup-landing`, ім'я проєкту `levelup-landing` (адреса `levelup-lp.vercel.app`); додати env зі `.env.local.example` (`CONTACT_EMAIL` порожній).
 - [ ] **Step 3:** Застосувати `supabase/migrations/0001_landing.sql` і `0002_variant.sql` у SQL Editor нового Supabase-проєкту.
 - [ ] **Step 4: Перевірка на продакшені** (телефон + десктоп), відповідно до розділу «Готовність» специфікації:
   - `/?price=799&utm_source=test` → у builder і checkout `$7.99`; потім `/?price=599` → лишається `$7.99`.
