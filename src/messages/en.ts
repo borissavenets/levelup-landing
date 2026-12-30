@@ -82,11 +82,12 @@ export const en = {
     },
     safety: {
       title: "Built for kids. Controlled by you.",
+      subtitle: "Screen time you don't have to worry about. LEVEL UP is a tool for your family, not a feed.",
       items: [
-        { emoji: "🚫", text: "No ads" },
-        { emoji: "💬", text: "No chat or strangers" },
-        { emoji: "🛒", text: "No in-app purchases" },
-        { emoji: "👤", text: "Only your kid's first name" },
+        { emoji: "🚫", text: "No ads", detail: "Nothing pulling your kid away from the task — and nobody selling to them." },
+        { emoji: "💬", text: "No chat or strangers", detail: "Your kid sees only their own missions and you. No social feed, no messages from anyone else." },
+        { emoji: "🛒", text: "No in-app purchases", detail: "Coins are earned, never bought. The only rewards are the ones you agreed on." },
+        { emoji: "👤", text: "Only your kid's first name", detail: "No email, photo, age or location needed from your kid. You set up and own the account." },
       ],
     },
     founder: {
